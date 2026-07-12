@@ -1,0 +1,46 @@
+# ==============================================================================
+# KServe InferenceService - Fraud Detection Model Serving
+# ==============================================================================
+
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: fraud-detector
+  namespace: kserve-serving
+  annotations:
+    # Scale to zero or set bounds for Knative Pod Autoscaler (KPA)
+    serving.kserve.io/autoscalerClass: kpa.autoscaling.knative.dev
+    serving.kserve.io/metric: concurrency
+    serving.kserve.io/target: "10"
+    serving.kserve.io/minReplicas: "1"
+    serving.kserve.io/maxReplicas: "5"
+spec:
+  predictor:
+    # Main baseline deployment (v1) receiving 90% of traffic
+    model:
+      modelFormat:
+        name: sklearn
+      storageUri: "s3://banking-mlops-data-store/models/fraud-detector-v1/"
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "1Gi"
+        limits:
+          cpu: "1000m"
+          memory: "2Gi"
+  
+  # Canary deployment definition (v2) receiving 10% of traffic
+  canaryTrafficPercent: 10
+  canary:
+    predictor:
+      model:
+        modelFormat:
+          name: sklearn
+        storageUri: "s3://banking-mlops-data-store/models/fraud-detector-v2/"
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "1000m"
+            memory: "2Gi"

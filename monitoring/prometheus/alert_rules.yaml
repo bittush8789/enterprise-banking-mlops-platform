@@ -1,0 +1,42 @@
+groups:
+  - name: enterprise-banking-mlops-alerts
+    rules:
+      - alert: ModelAPIHighLatency
+        expr: histogram_quantile(0.99, sum(rate(request_latency_seconds_bucket[5m])) by (le)) > 0.300
+        for: 2m
+        labels:
+          severity: critical
+          tier: serving
+        annotations:
+          summary: "Model prediction P99 latency exceeded 300ms on EKS"
+          description: "Current P99 latency is {{ $value }}s, indicating potential model timeout risk in transaction feeds."
+
+      - alert: ModelServingErrorRateHigh
+        expr: rate(predictions_total{status="exception"}[5m]) / rate(predictions_total[5m]) * 100 > 2.0
+        for: 1m
+        labels:
+          severity: critical
+          tier: serving
+        annotations:
+          summary: "Model API predictions error rate exceeded 2%"
+          description: "The fraud detection inference microservice experiences a {{ $value }}% error rate, triggering operations review."
+
+      - alert: PodMemoryUtilizationHigh
+        expr: (sum(container_memory_working_set_bytes{container="fraud-detector"}) by (pod) / sum(kube_pod_container_resource_limits{resource="memory",container="fraud-detector"}) by (pod)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          tier: infrastructure
+        annotations:
+          summary: "Serving container memory usage exceeds 85% of Limit"
+          description: "Pod {{ $labels.pod }} is running close to OOM limits with {{ $value }}% resource consumption."
+
+      - alert: DataDriftAlert
+        expr: evidently_drift_score > 0.45
+        for: 10m
+        labels:
+          severity: warning
+          tier: model
+        annotations:
+          summary: "Input features exhibit significant data drift"
+          description: "Average drift metric in transactions stands at {{ $value }}, indicating a retrain workflow should execute."

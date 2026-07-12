@@ -1,0 +1,19 @@
+stages:
+  prepare:
+    cmd: python applications/fraud-detection/training/train.py --n-estimators 100
+    deps:
+      - applications/fraud-detection/training/train.py
+    outs:
+      - data/transactions.csv
+  train:
+    cmd: python applications/fraud-detection/training/train.py --max-depth 10
+    deps:
+      - data/transactions.csv
+      - applications/fraud-detection/training/train.py
+    outs:
+      - models/model.joblib
+  evaluate:
+    cmd: python applications/fraud-detection/training/evaluate.py
+    deps:
+      - models/model.joblib
+      - applications/fraud-detection/training/evaluate.py

@@ -1,0 +1,4 @@
+['remote "s3store"']
+    url = s3://banking-mlops-data-store/dvc-cache
+[core]
+    remote = s3store

@@ -1,0 +1,10 @@
+aws_region                    = "us-east-1"
+environment                   = "production"
+vpc_cidr                      = "10.0.0.0/16"
+eks_cluster_name              = "banking-mlops-cluster"
+eks_node_group_instance_types = ["t3.xlarge"]
+s3_bucket_name_prefix         = "banking-mlops-data-store"
+db_instance_class             = "db.t3.medium"
+db_name                       = "mlopsdb"
+db_username                   = "mlopsadmin"
+db_password                   = "ChangeMeToASecurePassword123!"

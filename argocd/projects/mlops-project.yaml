@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: mlops-project
+  namespace: argocd
+spec:
+  description: "Enterprise Banking MLOps Project"
+  sourceRepos:
+    - "*" # Allow any source repo within the enterprise domain
+  destinations:
+    - namespace: mlops
+      server: https://kubernetes.default.svc
+    - namespace: kserve-serving
+      server: https://kubernetes.default.svc
+    - namespace: monitoring
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
